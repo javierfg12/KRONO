@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import exportedSvgs from "./assets.json";
 import type { DesignScreen, ScreenLayer } from "./types";
 
@@ -28,6 +28,7 @@ type Props = {
   overrides?: Record<string, string>;
   targets?: InteractiveTarget[];
   hide?: Set<string>;
+  overlay?: ReactNode;
 };
 
 const svgMap: Record<string, string> = exportedSvgs as Record<string, string>;
@@ -101,7 +102,7 @@ function targetStyle(target: Pick<InteractiveTarget, "x" | "y" | "w" | "h">): CS
 }
 
 export default function ScreenView({
-  screen, scale, onAction, inputs = {}, overrides = {}, targets = [], hide,
+  screen, scale, onAction, inputs = {}, overrides = {}, targets = [], hide, overlay,
 }: Props) {
   return (
     <div className="krono-viewport" style={{ width: screen.width * scale, height: screen.height * scale }}>
@@ -196,6 +197,7 @@ export default function ScreenView({
             />
           );
         })}
+        {overlay}
       </section>
     </div>
   );
