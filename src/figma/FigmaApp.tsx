@@ -391,10 +391,22 @@ export default function FigmaApp() {
     return () => window.clearTimeout(timer);
   }, [screenId, navigate]);
   const query = draft["search.query"] || "";
-  const list = useMemo(
-    () => getScreenList(screenId, items, query, period),
-    [screenId, items, query, period],
-  );
+  const list = useMemo(() => {
+    // Spotify aparece en el prototipo como ejemplo pero no es un dato guardado.
+    const demoSpotify = sampleDetails["Spotify"];
+    const displayItems = screenId === IDS.search && !savedData && demoSpotify
+      ? [...items, normalizeObligation({
+          id: -2,
+          name: "Spotify",
+          description: demoSpotify.description || "Suscripción",
+          dueDate: demoSpotify.dueDate || "2026-12-15",
+          amount: demoSpotify.amount,
+          status: demoSpotify.status || "Próxima",
+          reminderDays: demoSpotify.reminderDays,
+        })]
+      : items;
+    return getScreenList(screenId, displayItems, query, period);
+  }, [screenId, items, query, period, savedData]);
 
   function validRegistration(): boolean {
     const first = draft["register.first"] || "";
@@ -432,6 +444,8 @@ export default function FigmaApp() {
       return;
     }
     const amountRaw = (draft["add.amount"] || "").trim();
+    // Los ejemplos de Figma son ficticios: no convertirlos en datos del usuario.
+    if (!savedData) saveObligations([]);
     const result = addObligation({
       name: (draft["add.name"] || "").trim(),
       description: selectedType,
@@ -489,6 +503,12 @@ export default function FigmaApp() {
   function confirmPostpone() {
     const id = resolveTargetId();
     if (id === undefined) { setMessage("No se ha encontrado la obligación."); return; }
+    // Los registros ficticios previos al flujo de alta no llevaban reminderDays;
+    // sin un aviso configurado, la acción de posponer no tendría efecto.
+    const current = loadObligations().find((item) => item.id === id);
+    if (current && current.reminderDays === undefined) {
+      updateObligation(normalizeObligation({ ...current, reminderDays: 3 }));
+    }
     const result = postponeObligation(id, postponePeriod, todayISO());
     if (!result.ok) { setMessage("No se ha podido posponer el aviso."); return; }
     refreshItems();
@@ -623,7 +643,7 @@ export default function FigmaApp() {
       inputMode: key.includes("amount") ? "decimal" : key.endsWith(".date") ? "numeric" : key.endsWith("email") ? "email" : "text",
       onChange: (value) => {
         setDraft((current) => ({ ...current, [key]: value }));
-        if (key === "search.query") setMessage("");
+        setMessage("");
       },
       onKeyDown: (keyName) => {
         if (key === "search.query" && keyName === "Enter") {
@@ -647,6 +667,17 @@ export default function FigmaApp() {
     });
   }
 
+  // En las variantes de error, mostrar la razón real de la validación.
+  if (message && [
+    IDS.formError, IDS.loginError, IDS.registerError, IDS.edit,
+    IDS.editProfile,
+  ].includes(screenId as typeof IDS[keyof typeof IDS])) {
+    const explanation = message.split(".")[0] + ".";
+    screen.layers.filter((layer) => layer.n === "subtitle").forEach((layer) => {
+      overrides[layer.id] = explanation.length > 58
+        ? explanation.slice(0, 55) + "…" : explanation;
+    });
+  }
   if (selected && (screenId === IDS.detail || screenId === IDS.alertDetail)) {
     const status = cardStatus(selected);
     for (const layer of screen.layers) {
