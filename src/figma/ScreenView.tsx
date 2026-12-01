@@ -62,7 +62,13 @@ function layerStyle(layer: ScreenLayer): CSSProperties {
     fontFamily: text ? (f?.family || "Inter") + ", sans-serif" : undefined,
     fontSize: text ? f?.size : undefined,
     fontWeight: text ? f?.weight : undefined,
-    lineHeight: text ? f?.lineHeight ?? "normal" : undefined,
+    // Figma expresa el interlineado fijo en PIXELS; un número CSS sin unidad
+    // sería un multiplicador (20 -> 20×), desplazando los textos de botones.
+    lineHeight: text
+      ? typeof f?.lineHeight === "number"
+        ? f.lineHeight + "px"
+        : (f?.lineHeight ?? "normal")
+      : undefined,
     textAlign:
       f?.align === "CENTER"
         ? "center"
