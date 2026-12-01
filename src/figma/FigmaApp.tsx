@@ -257,10 +257,10 @@ function cardStatus(item: Obligation): string {
   return getDisplayStatus(item, todayISO());
 }
 function badgeColors(state: string): CSSProperties {
-  if (state === "Completada" || state === "Pagada") return { background: "#e6f2e9", color: "#386548" };
-  if (state === "Vencida") return { background: "#fae5e3", color: "#a83b30" };
-  if (state === "En plazo") return { background: "#e6f0f6", color: "#315e78" };
-  return { background: "#fff1d8", color: "#986018" };
+  if (state === "Completada" || state === "Pagada") return { backgroundColor: "#e6f2e9", color: "#386548" };
+  if (state === "Vencida") return { backgroundColor: "#fae5e3", color: "#a83b30" };
+  if (state === "En plazo") return { backgroundColor: "#e6f0f6", color: "#315e78" };
+  return { backgroundColor: "#fff1d8", color: "#986018" };
 }
 
 export default function FigmaApp() {
@@ -660,7 +660,7 @@ export default function FigmaApp() {
         visualStyles[layer.id] = { color: badgeColors(status).color };
       }
       if (layer.n === "status" && layer.y > 140 && layer.y < 245) {
-        visualStyles[layer.id] = { backgroundColor: badgeColors(status).background };
+        visualStyles[layer.id] = { backgroundColor: badgeColors(status).backgroundColor };
       }
       if (layer.n === "detail-value") {
         if (layer.y < 300) overrides[layer.id] = ddmmyyyy(selected.dueDate);
