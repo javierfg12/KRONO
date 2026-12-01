@@ -38,6 +38,26 @@ jobs:
             echo "No hay Chrome en la máquina de CI"
             exit 0
           fi
+          python3 - <<'PY'
+          from pathlib import Path
+          file = Path("dist/index.html")
+          src = file.read_text()
+          script = """<script>
+          setTimeout(() => {
+            const node = document.querySelector('[data-figma-layer="I246:309;70:5"]');
+            const canvas = document.querySelector(".krono-canvas");
+            const rect = node ? node.getBoundingClientRect() : null;
+            document.body.setAttribute("data-qa-rect", JSON.stringify({
+              nodeTop: rect?.top, nodeLeft: rect?.left,
+              nodeStyleTop: node ? getComputedStyle(node).top : null,
+              nodeStylePosition: node ? getComputedStyle(node).position : null,
+              canvasTop: canvas?.getBoundingClientRect().top,
+              sampleText: node?.textContent,
+            }));
+          }, 1200);
+          </script>"""
+          file.write_text(src.replace("</body>", script + "</body>"))
+          PY
           npm run preview -- --host 127.0.0.1 --port 4173 >/tmp/krono-preview.log 2>&1 &
           SERVER_PID=$!
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
@@ -45,6 +65,13 @@ jobs:
             sleep 1
           done
           "$BROWSER" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=390,844 --virtual-time-budget=2500 --screenshot=/tmp/krono-inicio.png "http://127.0.0.1:4173/?screen=147%3A315" >/tmp/chrome-qa.log 2>&1 || cat /tmp/chrome-qa.log
+          "$BROWSER" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=390,844 --virtual-time-budget=2500 --dump-dom "http://127.0.0.1:4173/?screen=147%3A315" >/tmp/krono-dom.html 2>/tmp/chrome-dom.log || true
+          python3 - <<'PY'
+          import re, html
+          content = open("/tmp/krono-dom.html").read()
+          match = re.search(r'data-qa-rect="([^"]+)"', content)
+          print("FIGMA_QA_RECT", html.unescape(match.group(1)) if match else "NOT_FOUND")
+          PY
           if [ -s /tmp/krono-inicio.png ]; then
             echo "FIGMA_SCREENSHOT_BEGIN"
             base64 -w0 /tmp/krono-inicio.png
