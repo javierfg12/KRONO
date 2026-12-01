@@ -806,8 +806,18 @@ export default function FigmaApp() {
       ["push", "subscriptions", "bills", "documents"];
     const chips = screen.layers.filter((l) => l.n === "chip-label" && l.y < 400)
       .sort((a, b) => a.y - b.y);
+    const chipBackgrounds = screen.layers
+      .filter((l) => l.n === "chip" && l.y < 400)
+      .sort((a, b) => a.y - b.y);
     chips.forEach((chip, i) => {
-      overrides[chip.id] = settings[flags[i]] ? "Activo" : "Inactivo";
+      const active = settings[flags[i]];
+      overrides[chip.id] = active ? "Activo" : "Inactivo";
+      visualStyles[chip.id] = { color: active ? "#315e78" : "#716c66" };
+      if (chipBackgrounds[i]) {
+        visualStyles[chipBackgrounds[i].id] = {
+          backgroundColor: active ? "#e6f0f6" : "#f1ede7",
+        };
+      }
     });
     const options = screen.layers.filter((l) => l.n === "default-option").sort((a, b) => a.y - b.y);
     options.forEach((l, i) => {
