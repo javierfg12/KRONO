@@ -78,4 +78,18 @@ jobs:
             echo
             echo "FIGMA_SCREENSHOT_END"
           fi
+          "$BROWSER" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=390,844 --virtual-time-budget=2500 --screenshot=/tmp/krono-form.png "http://127.0.0.1:4173/?screen=147%3A594" >/tmp/chrome-form.log 2>&1 || true
+          if [ -s /tmp/krono-form.png ]; then
+            echo "FIGMA_FORM_BEGIN"
+            base64 -w0 /tmp/krono-form.png
+            echo
+            echo "FIGMA_FORM_END"
+          fi
+          "$BROWSER" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=390,844 --virtual-time-budget=2500 --screenshot=/tmp/krono-notice.png "http://127.0.0.1:4173/?screen=147%3A666" >/tmp/chrome-notice.log 2>&1 || true
+          if [ -s /tmp/krono-notice.png ]; then
+            echo "FIGMA_NOTICE_BEGIN"
+            base64 -w0 /tmp/krono-notice.png
+            echo
+            echo "FIGMA_NOTICE_END"
+          fi
           kill $SERVER_PID || true
