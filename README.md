@@ -2,6 +2,21 @@
 
 Aplicación web académica para organizar **suscripciones, facturas y fechas de vencimiento de documentos**. Ayuda a anticiparse a renovaciones y trámites; **no procesa pagos ni mueve dinero**.
 
+## Interfaz de alta fidelidad · 40 pantallas de Figma
+
+KRONO reproduce en React las **40 pantallas de la página App** de [KRONO — Diseño visual del producto](https://www.figma.com/design/Ma4ulIMoSkGhp06w8F0JHz/KRONO-%E2%80%94-Dise%C3%B1o-visual-del-producto), respetando su diseño 390 × 844, colores semánticos, tipografía Inter, componentes, SVG locales y navegación.
+
+- `src/figma/screens-1.json` a `screens-12.json`: geometría y contenido visual extraídos de los fotogramas de Figma, incluyendo errores, confirmaciones, búsquedas, perfil y estados vacíos.
+- `src/figma/assets.json`: SVG originales de iconos y pantalla de bloqueo.
+- `src/figma/ScreenView.tsx`: renderer de capas y zonas interactivas.
+- `src/figma/FigmaApp.tsx`: navegación y estado React reutilizando lógica ya probada de `src/obligations`.
+- `src/figma/screens.test.ts`: garantiza las 40 pantallas y la integridad de las conexiones.
+- Acceso para comprobar visualmente cualquier pantalla: añadir `?qa=1` a la URL local. También se puede acceder a Búsqueda desde cualquier pantalla con **Ctrl+K**.
+
+**Servicios de demostración:** el inicio de sesión, registro, recuperación por correo y cambio de contraseña son **simulaciones de interacción** y no autentican usuarios ni envían correos. La pantalla de bloqueo de aviso push reproduce fielmente el diseño, pero el navegador no envía notificaciones push reales del sistema operativo. Los avisos que funcionan se calculan y muestran **dentro de la aplicación**. No hay backend. Nunca se almacenan contraseñas.
+
+**Almacenamiento:** las obligaciones, sus estados y los avisos pospuestos se guardan en `localStorage` del navegador. Los datos iniciales del prototipo son ilustrativos; no son registros de personas reales. Se conserva `src/App.tsx` como interfaz anterior, sin eliminar código previo.
+
 ## Estado actual
 
 Implementación en React + TypeScript + Vite del flujo principal diseñado en Figma. El almacenamiento es **local al navegador** (`localStorage`), por lo que la información no se sincroniza entre dispositivos.
