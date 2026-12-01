@@ -280,6 +280,7 @@ export default function FigmaApp() {
   const [message, setMessage] = useState("");
   const [lastCreated, setLastCreated] = useState<Obligation | null>(null);
   const [detailOrigin, setDetailOrigin] = useState<string>(IDS.obligations);
+  const [postponeOrigin, setPostponeOrigin] = useState<string>(IDS.detail);
 
   const screen: DesignScreen = SCREENS_BY_ID.get(screenId) || SCREENS_BY_ID.get(IDS.home)!;
   const selected: Obligation | undefined = items.find((item) => item.id === selectedId)
@@ -519,6 +520,10 @@ export default function FigmaApp() {
   }
   function onOriginalAction(layer: ScreenLayer, destination: string) {
     const n = layer.n;
+    if (destination === IDS.postpone) setPostponeOrigin(screenId);
+    if (screenId === IDS.postpone && (n === "back" || n.includes("Cancelar"))) {
+      return navigate(postponeOrigin);
+    }
     if (n.startsWith("card/")) {
       selectCard(layer);
       if (destination === IDS.detail || destination === IDS.alertDetail) setDetailOrigin(screenId);
@@ -582,7 +587,6 @@ export default function FigmaApp() {
       return navigate(IDS.login);
     }
     if (screenId === IDS.detail && n === "back") return navigate(detailOrigin);
-    if (screenId === IDS.postpone && n.includes("Cancelar")) return navigate(detailOrigin === IDS.lock ? IDS.detail : IDS.alertDetail);
     if (screenId === IDS.created && n.includes("Volver")) {
       setDraft((old) => ({
         ...old,
@@ -632,6 +636,7 @@ export default function FigmaApp() {
 
   // Variables de pantalla: solo cambian los contenidos ligados a datos reales.
   const overrides: Record<string, string> = {};
+  const visualStyles: Record<string, CSSProperties> = {};
   const hide = new Set<string>();
   const liveList = list && (savedData || (screenId === IDS.search && !!query.trim()));
   if (liveList) {
@@ -650,7 +655,13 @@ export default function FigmaApp() {
       if (layer.n === "due" && layer.y > 140 && layer.y < 245) {
         overrides[layer.id] = selected.description;
       }
-      if (layer.n === "label" && layer.y > 140 && layer.y < 245) overrides[layer.id] = status;
+      if (layer.n === "label" && layer.y > 140 && layer.y < 245) {
+        overrides[layer.id] = status;
+        visualStyles[layer.id] = { color: badgeColors(status).color };
+      }
+      if (layer.n === "status" && layer.y > 140 && layer.y < 245) {
+        visualStyles[layer.id] = { backgroundColor: badgeColors(status).background };
+      }
       if (layer.n === "detail-value") {
         if (layer.y < 300) overrides[layer.id] = ddmmyyyy(selected.dueDate);
         else if (layer.y < 350) overrides[layer.id] = money(selected.amount);
@@ -709,6 +720,21 @@ export default function FigmaApp() {
         pending.length + " PRÓXIMAS";
     });
   }
+  // Los chips del resumen conservan el aspecto seleccionado de Foundations
+  // cuando el periodo cambia. Por defecto Figma muestra 3 MESES.
+  if (screenId === IDS.economy) {
+    const active = ["month", "quarter", "year"].indexOf(period);
+    const chips = screen.layers.filter((layer) => layer.n === "chip" && layer.y < 190)
+      .sort((a, b) => a.x - b.x);
+    const labels = screen.layers.filter((layer) => layer.n === "chip-label" && layer.y < 190)
+      .sort((a, b) => a.x - b.x);
+    chips.forEach((layer, i) => {
+      visualStyles[layer.id] = { backgroundColor: i === active ? "#fbe9dd" : "#f1ede7" };
+    });
+    labels.forEach((layer, i) => {
+      visualStyles[layer.id] = { color: i === active ? "#a84a25" : "#716c66" };
+    });
+  }
   if (screenId === IDS.economy && savedData && list) {
     const total = list.rows.reduce((sum, item) => sum + (item.amount || 0), 0);
     screen.layers.forEach((layer) => {
@@ -719,6 +745,18 @@ export default function FigmaApp() {
         "TOTAL PREVISTO " +
         (period === "month" ? "ESTE MES" : period === "year" ? "ESTE AÑO" : "EN 3 MESES");
     });
+  }
+  // También se mueve el peso visual del texto seleccionado de cada opción.
+  if (screenId === IDS.notice || screenId === IDS.postpone) {
+    const name = screenId === IDS.notice ? "radio-label" : "option";
+    const choices: Array<1 | 3 | 7 | "month"> = screenId === IDS.notice
+      ? [1, 3, 7] : [1, 3, 7, "month"];
+    const active = screenId === IDS.notice ? reminderDays : postponePeriod;
+    screen.layers.filter((layer) => layer.n === name).sort((a, b) => a.y - b.y)
+      .forEach((layer, i) => {
+        if (choices[i] === active) visualStyles[layer.id] = { fontWeight: 600 };
+        else visualStyles[layer.id] = { fontWeight: 400 };
+      });
   }
   if (screenId === IDS.notice || screenId === IDS.postpone) {
     const options = screen.layers
@@ -891,6 +929,7 @@ export default function FigmaApp() {
         inputs={inputs}
         overrides={overrides}
         hide={hide}
+        visualStyles={visualStyles}
         targets={targets}
         overlay={overlay}
         onAction={onOriginalAction}
