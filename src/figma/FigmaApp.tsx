@@ -302,6 +302,24 @@ export default function FigmaApp() {
   }
   function navigate(id: string, replace = false) {
     if (!SCREENS_BY_ID.has(id)) return;
+    // Rellenar los formularios al entrar, no dentro de un efecto React.
+    if (id === IDS.edit) {
+      const item = items.find((o) => o.id === selectedId);
+      if (item) setDraft((current) => ({
+        ...current,
+        "edit.name": item.name,
+        "edit.amount": item.amount === undefined ? "" : String(item.amount).replace(".", ","),
+        "edit.date": ddmmyyyy(item.dueDate),
+      }));
+    }
+    if (id === IDS.editProfile) {
+      setDraft((current) => ({
+        ...current,
+        "profile.first": profile.first,
+        "profile.last": profile.last,
+        "profile.email": profile.email,
+      }));
+    }
     setScreenId(id);
     const url = new URL(window.location.href);
     url.searchParams.set("screen", id);
@@ -359,26 +377,6 @@ export default function FigmaApp() {
     const timer = window.setTimeout(() => navigate(IDS.login, true), 1800);
     return () => window.clearTimeout(timer);
   }, [screenId]);
-  useEffect(() => {
-    if (screenId === IDS.edit) {
-      const item = items.find((o) => o.id === selectedId);
-      if (item) setDraft((current) => ({
-        ...current,
-        "edit.name": item.name,
-        "edit.amount": item.amount === undefined ? "" : String(item.amount).replace(".", ","),
-        "edit.date": ddmmyyyy(item.dueDate),
-      }));
-    }
-    if (screenId === IDS.editProfile) {
-      setDraft((current) => ({
-        ...current,
-        "profile.first": profile.first,
-        "profile.last": profile.last,
-        "profile.email": profile.email,
-      }));
-    }
-  }, [screenId, selectedId, profile]);
-
   const query = draft["search.query"] || "";
   const list = useMemo(
     () => getScreenList(screenId, items, query, period),
