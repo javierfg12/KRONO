@@ -26,6 +26,7 @@ type Props = {
   onAction: (layer: ScreenLayer, destination: string) => void;
   inputs?: Record<string, InputOverlay>;
   overrides?: Record<string, string>;
+  visualStyles?: Record<string, CSSProperties>;
   targets?: InteractiveTarget[];
   hide?: Set<string>;
   overlay?: ReactNode;
@@ -102,7 +103,7 @@ function targetStyle(target: Pick<InteractiveTarget, "x" | "y" | "w" | "h">): CS
 }
 
 export default function ScreenView({
-  screen, scale, onAction, inputs = {}, overrides = {}, targets = [], hide, overlay,
+  screen, scale, onAction, inputs = {}, overrides = {}, visualStyles = {}, targets = [], hide, overlay,
 }: Props) {
   return (
     <div className="krono-viewport" style={{ width: screen.width * scale, height: screen.height * scale }}>
@@ -119,7 +120,7 @@ export default function ScreenView({
       >
         {screen.layers.map((layer) => {
           if (hide?.has(layer.id) || inputs[layer.id]) return null;
-          const style = layerStyle(layer);
+          const style = { ...layerStyle(layer), ...visualStyles[layer.id] };
           const svg = layer.asset ? svgMap[layer.asset] : layer.svg;
           if (layer.k === "svg" || layer.k === "vector") {
             if (!svg) return null;
