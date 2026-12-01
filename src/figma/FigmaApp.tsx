@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import ScreenView, { type InputOverlay, type InteractiveTarget } from "./ScreenView";
-import { SCREENS_BY_ID } from "./screens";
+import { SCREENS, SCREENS_BY_ID } from "./screens";
 import type { DesignScreen, ScreenLayer } from "./types";
 import {
   addObligation,
@@ -372,6 +372,18 @@ export default function FigmaApp() {
   useEffect(() => {
     document.title = "KRONO · " + screen.name.split("·").pop()?.trim();
   }, [screen.name]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // Acceso al buscador sin alterar el diseño visual aprobado.
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        navigate(IDS.search);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   useEffect(() => {
     if (screenId !== IDS.splash) return;
     const timer = window.setTimeout(() => navigate(IDS.login, true), 1800);
@@ -793,6 +805,16 @@ export default function FigmaApp() {
         });
       });
   }
+  // Figma incluye la pantalla de edición pero no le dio un enlace visible.
+  // El bloque de resumen del detalle permite acceder a ella sin cambiar el diseño.
+  if (screenId === IDS.detail) {
+    targets.push({
+      id: "edit-detail-card",
+      label: "Editar los datos de esta obligación",
+      x: 24, y: 166, w: 342, h: 84,
+      onClick: () => navigate(IDS.edit),
+    });
+  }
   if (screenId === IDS.home && !savedData) {
     screen.layers.filter((l) => l.n.startsWith("card/") && l.h >= 70 && !l.react?.length)
       .forEach((l) => targets.push({
@@ -876,6 +898,23 @@ export default function FigmaApp() {
       <div className="krono-sr-only" role="status" aria-live="polite">
         {message}
       </div>
+      {new URLSearchParams(window.location.search).has("qa") && (
+        <aside className="krono-qa-panel" aria-label="Inspector de las 40 pantallas de Figma">
+          <strong>KRONO · 40 pantallas</strong>
+          <label htmlFor="krono-qa-select">Ver pantalla original</label>
+          <select
+            id="krono-qa-select"
+            value={screenId}
+            onChange={(event) => navigate(event.currentTarget.value)}
+          >
+            {SCREENS.map((item) => (
+              <option key={item.id} value={item.id}>{item.name}</option>
+            ))}
+          </select>
+          <small>Modo de revisión visual. No aparece en la aplicación normal.</small>
+        </aside>
+      )}
+
     </main>
   );
 }
