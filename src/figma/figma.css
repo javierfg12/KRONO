@@ -1,0 +1,82 @@
+:root {
+  --krono-background: #f7f5f1;
+  --krono-primary: #c65d2e;
+  --krono-dark-terracotta: #a84a25;
+  --krono-text: #292725;
+  --krono-border: #d9d3cc;
+}
+.krono-workspace {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #e9e5e0;
+}
+.krono-viewport {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.krono-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: 0 14px 60px rgba(38, 29, 22, .14);
+  font-family: Inter, Arial, sans-serif;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+}
+.krono-figma-svg { user-select: none; }
+.krono-click-area {
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  z-index: 80;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.krono-click-area:focus-visible {
+  outline: 2px solid #c65d2e;
+  outline-offset: 2px;
+}
+.krono-custom-target { z-index: 90; }
+.krono-figma-input {
+  font: inherit;
+  outline: none;
+  cursor: text;
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+}
+.krono-figma-input::placeholder { opacity: 1; color: #88837d; }
+.krono-figma-input:focus { outline: none; }
+.krono-figma-input::selection { background: #fbe9dd; }
+.krono-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 520px) {
+  .krono-workspace {
+    padding: 0;
+    align-items: flex-start;
+    background: var(--krono-background);
+  }
+  .krono-canvas { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .krono-canvas { transition: none; }
+}
