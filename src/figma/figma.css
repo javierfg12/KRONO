@@ -1,0 +1,195 @@
+:root {
+  --krono-background: #f7f5f1;
+  --krono-primary: #c65d2e;
+  --krono-dark-terracotta: #a84a25;
+  --krono-text: #292725;
+  --krono-border: #d9d3cc;
+}
+.krono-workspace {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #e9e5e0;
+}
+.krono-viewport {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.krono-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: 0 14px 60px rgba(38, 29, 22, .14);
+  font-family: Inter, Arial, sans-serif;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+}
+.krono-figma-svg { user-select: none; }
+.krono-click-area {
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  z-index: 80;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.krono-click-area:focus-visible {
+  outline: 2px solid #c65d2e;
+  outline-offset: 2px;
+}
+.krono-custom-target { z-index: 90; }
+.krono-figma-input {
+  font: inherit;
+  outline: none;
+  cursor: text;
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+}
+.krono-figma-input::placeholder { opacity: 1; color: #88837d; }
+.krono-figma-input:focus { outline: none; }
+.krono-figma-input::selection { background: #fbe9dd; }
+.krono-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 520px) {
+  .krono-workspace {
+    padding: 0;
+    align-items: flex-start;
+    background: var(--krono-background);
+  }
+  .krono-canvas { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .krono-canvas { transition: none; }
+}
+
+.krono-live-list {
+  scrollbar-width: thin;
+  scrollbar-color: #d9d3cc transparent;
+  padding-right: 1px;
+}
+.krono-live-list:focus-within { outline: none; }
+.krono-live-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 84px;
+  min-height: 84px;
+  margin: 0 0 12px;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #d9d3cc;
+  border-radius: 13px;
+  color: #292725;
+  text-align: left;
+  cursor: pointer;
+  font-family: Inter, Arial, sans-serif;
+  box-shadow: none;
+  appearance: none;
+}
+.krono-live-card:focus-visible { outline: 2px solid #c65d2e; outline-offset: -2px; }
+.krono-live-title {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  max-width: 220px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.krono-live-subtitle {
+  position: absolute;
+  top: 39px;
+  left: 13px;
+  max-width: 310px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #716c66;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.krono-live-badge {
+  position: absolute;
+  right: 7px;
+  top: 11px;
+  min-width: 88px;
+  height: 24px;
+  border-radius: 12px;
+  padding: 5px 8px 0;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.krono-no-live-items {
+  margin: 25px 0;
+  padding: 22px 10px;
+  color: #716c66;
+  font-size: 13px;
+  text-align: center;
+}
+
+.krono-qa-panel {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  width: min(320px, calc(100vw - 48px));
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #d9d3cc;
+  border-radius: 14px;
+  color: #292725;
+  box-shadow: 0 15px 40px rgba(0,0,0,.12);
+  font-size: 13px;
+}
+.krono-qa-panel strong { font-size: 15px; }
+.krono-qa-panel label { font-weight: 600; }
+.krono-qa-panel select {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 7px 8px;
+  color: #292725;
+  background: #f7f5f1;
+  border: 1px solid #d9d3cc;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.krono-qa-panel small { color: #716c66; line-height: 1.4; }
+@media (max-width: 720px) {
+  .krono-qa-panel {
+    top: auto;
+    bottom: 12px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}
