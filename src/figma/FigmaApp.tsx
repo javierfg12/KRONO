@@ -668,10 +668,10 @@ export default function FigmaApp() {
   }
 
   // En las variantes de error, mostrar la razón real de la validación.
-  if (message && [
+  if (message && new Set<string>([
     IDS.formError, IDS.loginError, IDS.registerError, IDS.edit,
     IDS.editProfile,
-  ].includes(screenId as typeof IDS[keyof typeof IDS])) {
+  ]).has(screenId)) {
     const explanation = message.split(".")[0] + ".";
     screen.layers.filter((layer) => layer.n === "subtitle").forEach((layer) => {
       overrides[layer.id] = explanation.length > 58
