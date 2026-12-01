@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import ScreenView, { type InputOverlay, type InteractiveTarget } from "./ScreenView";
 import { SCREENS, SCREENS_BY_ID } from "./screens";
 import type { DesignScreen, ScreenLayer } from "./types";
@@ -279,7 +279,7 @@ export default function FigmaApp() {
   const [settings, setSettings] = useState<Settings>(() => readJSON("krono-settings", defaultSettings));
   const [message, setMessage] = useState("");
   const [lastCreated, setLastCreated] = useState<Obligation | null>(null);
-  const [detailOrigin, setDetailOrigin] = useState(IDS.obligations);
+  const [detailOrigin, setDetailOrigin] = useState<string>(IDS.obligations);
 
   const screen: DesignScreen = SCREENS_BY_ID.get(screenId) || SCREENS_BY_ID.get(IDS.home)!;
   const selected: Obligation | undefined = items.find((item) => item.id === selectedId)
@@ -300,7 +300,7 @@ export default function FigmaApp() {
     setItems(loadObligations());
     setSavedData(hasSavedData());
   }
-  function navigate(id: string, replace = false) {
+  const navigate = useCallback((id: string, replace = false) => {
     if (!SCREENS_BY_ID.has(id)) return;
     // Rellenar los formularios al entrar, no dentro de un efecto React.
     if (id === IDS.edit) {
@@ -326,7 +326,7 @@ export default function FigmaApp() {
     if (replace) window.history.replaceState({}, "", url.toString());
     else window.history.pushState({}, "", url.toString());
     window.scrollTo({ top: 0, behavior: "instant" });
-  }
+  }, [items, selectedId, profile]);
   function selectRecord(item: Obligation) {
     setSelectedId(item.id > 0 ? item.id : null);
     setSelectedName(item.name);
@@ -382,13 +382,13 @@ export default function FigmaApp() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
     if (screenId !== IDS.splash) return;
     const timer = window.setTimeout(() => navigate(IDS.login, true), 1800);
     return () => window.clearTimeout(timer);
-  }, [screenId]);
+  }, [screenId, navigate]);
   const query = draft["search.query"] || "";
   const list = useMemo(
     () => getScreenList(screenId, items, query, period),
