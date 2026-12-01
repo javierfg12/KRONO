@@ -153,3 +153,43 @@
   font-size: 13px;
   text-align: center;
 }
+
+.krono-qa-panel {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  width: min(320px, calc(100vw - 48px));
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #d9d3cc;
+  border-radius: 14px;
+  color: #292725;
+  box-shadow: 0 15px 40px rgba(0,0,0,.12);
+  font-size: 13px;
+}
+.krono-qa-panel strong { font-size: 15px; }
+.krono-qa-panel label { font-weight: 600; }
+.krono-qa-panel select {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 7px 8px;
+  color: #292725;
+  background: #f7f5f1;
+  border: 1px solid #d9d3cc;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.krono-qa-panel small { color: #716c66; line-height: 1.4; }
+@media (max-width: 720px) {
+  .krono-qa-panel {
+    top: auto;
+    bottom: 12px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+}
