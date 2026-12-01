@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import exportedSvgs from "./assets.json";
-import type { DesignScreen, ScreenLayer } from "./types";
+import { cssLineHeight, type DesignScreen, type ScreenLayer } from "./types";
 
 export type InputOverlay = {
   value: string;
@@ -62,13 +62,8 @@ function layerStyle(layer: ScreenLayer): CSSProperties {
     fontFamily: text ? (f?.family || "Inter") + ", sans-serif" : undefined,
     fontSize: text ? f?.size : undefined,
     fontWeight: text ? f?.weight : undefined,
-    // Figma expresa el interlineado fijo en PIXELS; un número CSS sin unidad
-    // sería un multiplicador (20 -> 20×), desplazando los textos de botones.
-    lineHeight: text
-      ? typeof f?.lineHeight === "number"
-        ? f.lineHeight + "px"
-        : (f?.lineHeight ?? "normal")
-      : undefined,
+    // CSS numeric line-height es un multiplicador; Figma guarda píxeles.
+    lineHeight: text ? cssLineHeight(f?.lineHeight) : undefined,
     textAlign:
       f?.align === "CENTER"
         ? "center"
