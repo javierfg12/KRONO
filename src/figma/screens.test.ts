@@ -1,8 +1,14 @@
 import { describe, it, expect } from "vitest";
 import svgAssets from "./assets.json";
 import { SCREENS, SCREENS_BY_ID } from "./screens";
+import { cssLineHeight } from "./types";
 
 describe("Importación fiel de App de Figma", () => {
+  it("mantiene el interlineado fijo en píxeles (evita desplazar botones)", () => {
+    expect(cssLineHeight(20)).toBe("20px");
+    expect(cssLineHeight("125%")).toBe("125%");
+    expect(cssLineHeight(undefined)).toBe("normal");
+  });
   it("contiene las 40 pantallas originales, con ID único y dimensiones de móvil", () => {
     expect(SCREENS).toHaveLength(40);
     expect(new Set(SCREENS.map((screen) => screen.id)).size).toBe(40);
