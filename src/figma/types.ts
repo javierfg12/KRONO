@@ -43,3 +43,8 @@ export type DesignScreen = {
   bg: string;
   layers: ScreenLayer[];
 };
+
+/** Los valores de Figma expresados en píxeles requieren unidad CSS explícita. */
+export function cssLineHeight(value: number | string | undefined): string {
+  return typeof value === "number" ? value + "px" : value ?? "normal";
+}
