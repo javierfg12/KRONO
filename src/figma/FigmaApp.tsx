@@ -314,7 +314,7 @@ export default function FigmaApp() {
   }
   const navigate = useCallback((id: string, replace = false) => {
     if (!APP_SCREENS_BY_ID.has(id)) return;
-    if (id === IDS.home && needsFirstObligation(items.length, savedData) &&
+    if (id === IDS.home && needsFirstObligation(loadObligations().length, hasSavedData()) &&
         !new URLSearchParams(window.location.search).has("qa")) id = IDS.first;
     // Rellenar los formularios al entrar, no dentro de un efecto React.
     if (id === IDS.edit) {
@@ -340,7 +340,7 @@ export default function FigmaApp() {
     if (replace) window.history.replaceState({}, "", url.toString());
     else window.history.pushState({}, "", url.toString());
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [items, selectedId, profile, savedData]);
+  }, [items, selectedId, profile]);
   function enterFirstObligation() {
     // Solo sustituye las muestras cuando aún no se ha guardado ninguna obligación propia.
     if (!hasSavedData()) {
