@@ -15,7 +15,7 @@ KRONO reproduce en React las **40 pantallas de la página App** de [KRONO — Di
 
 **Servicios de demostración:** el inicio de sesión, registro, recuperación por correo y cambio de contraseña son **simulaciones de interacción** y no autentican usuarios ni envían correos. La pantalla de bloqueo de aviso push reproduce fielmente el diseño, pero el navegador no envía notificaciones push reales del sistema operativo. Los avisos que funcionan se calculan y muestran **dentro de la aplicación**. No hay backend. Nunca se almacenan contraseñas.
 
-**Almacenamiento:** las obligaciones, sus estados y los avisos pospuestos se guardan en `localStorage` del navegador. Los datos iniciales del prototipo son ilustrativos; no son registros de personas reales. Se conserva `src/App.tsx` como interfaz anterior, sin eliminar código previo.
+**Almacenamiento:** las obligaciones, sus estados y los avisos pospuestos se guardan en `localStorage` del navegador. La primera obligación se conserva tras recargar; si no hay registros guardados, el recorrido de alta inicial sustituye la pantalla Inicio vacía. Los datos iniciales del prototipo son ilustrativos; no son registros de personas reales. Se conserva `src/App.tsx` como interfaz anterior, sin eliminar código previo.
 
 ## Estado actual
 
@@ -27,12 +27,13 @@ Implementación en React + TypeScript + Vite del flujo principal diseñado en Fi
 - Navegación: **Inicio, Obligaciones, Añadir, Alertas y Perfil**.
 - Alta de obligaciones por tipo: suscripción, factura/suministro o documento oficial.
 - Validación de nombre, fecha y cantidad opcional; errores junto al campo.
-- Antelación configurable: 1, 3 o 7 días; fecha de aviso calculada y advertencia de fechas de aviso pasadas.
+- Antelación configurable: 1, 3 o 7 días **o personalizada** (campo numérico de 1 a 3650 días), con previsualización, validación y advertencia de fechas de aviso pasadas.
+- Recorrido de primer uso: después del registro de demostración, si no hay obligaciones reales guardadas, se muestra una bienvenida para registrar la primera obligación antes de abrir Inicio. No se asignan las obligaciones ficticias de Figma a usuarios nuevos.
 - Listado con filtros: todas, pendientes, completadas y canceladas.
 - Consulta de detalle, resolución y aplazamiento de avisos: **1 día, 3 días, 1 semana o 1 mes**.
 - Confirmación visible de acciones, persistencia de estados y cálculo de avisos.
 
-**Limitaciones conocidas:** no hay login/autenticación real, notificaciones push del sistema operativo ni backend. La pantalla Alertas representa avisos calculados en la aplicación; no envía mensajes por sí sola. La validación formal con usuarios (Jira E4PA-49) requiere sesiones reales y sus registros.
+**Limitaciones conocidas:** el registro y el acceso son simulados; no hay cuentas aisladas ni autenticación real, notificaciones push del sistema operativo ni backend. Los datos son locales al navegador y no se sincronizan entre identidades de demostración. La pantalla Alertas representa avisos calculados en la aplicación; no envía mensajes por sí sola. La validación formal con usuarios (Jira E4PA-49) requiere sesiones reales y sus registros.
 
 ## Ejecutar el proyecto
 
@@ -53,7 +54,7 @@ npm test
 npm run build
 ```
 
-La carpeta `src/obligations` contiene modelo, persistencia, validación de formulario, cálculo de avisos y acciones. Las pruebas abarcan fechas límite (cambios de mes, año, bisiestos), altas válidas/incorrectas, persistencia simulada con almacenamiento falso, estados, aplazamientos y un ciclo de vida integrado.
+Las nuevas pantallas editables de aplicación (`src/figma/extraScreens.ts`) no sustituyen las 40 pantallas originales importadas de Figma. `src/figma/flowLogic.ts` valida los días personalizados y el primer uso. \n\nLa carpeta `src/obligations` contiene modelo, persistencia, validación de formulario, cálculo de avisos y acciones. Las pruebas abarcan fechas límite (cambios de mes, año, bisiestos), altas válidas/incorrectas, persistencia simulada con almacenamiento falso, estados, aplazamientos y un ciclo de vida integrado.
 
 El workflow [KRONO · Calidad del flujo principal](.github/workflows/krono-ci.yml) ejecuta estas comprobaciones en los cambios al repositorio y en las pull requests contra `main`. El hecho de disponer de pruebas **no equivale a su ejecución aprobada**: consultar los resultados del workflow.
 
