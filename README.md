@@ -54,7 +54,9 @@ npm test
 npm run build
 ```
 
-Las nuevas pantallas editables de aplicación (`src/figma/extraScreens.ts`) no sustituyen las 40 pantallas originales importadas de Figma. `src/figma/flowLogic.ts` valida los días personalizados y el primer uso. \n\nLa carpeta `src/obligations` contiene modelo, persistencia, validación de formulario, cálculo de avisos y acciones. Las pruebas abarcan fechas límite (cambios de mes, año, bisiestos), altas válidas/incorrectas, persistencia simulada con almacenamiento falso, estados, aplazamientos y un ciclo de vida integrado.
+Las nuevas pantallas editables de aplicación (`src/figma/extraScreens.ts`) no sustituyen las 40 pantallas originales importadas de Figma. `src/figma/flowLogic.ts` valida los días personalizados y el primer uso.
+
+La carpeta `src/obligations` contiene modelo, persistencia, validación de formulario, cálculo de avisos y acciones. Las pruebas abarcan fechas límite (cambios de mes, año, bisiestos), altas válidas/incorrectas, persistencia simulada con almacenamiento falso, estados, aplazamientos y un ciclo de vida integrado.
 
 El workflow [KRONO · Calidad del flujo principal](.github/workflows/krono-ci.yml) ejecuta estas comprobaciones en los cambios al repositorio y en las pull requests contra `main`. El hecho de disponer de pruebas **no equivale a su ejecución aprobada**: consultar los resultados del workflow.
 
