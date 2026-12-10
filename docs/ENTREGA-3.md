@@ -72,7 +72,7 @@ Completar en la tercera tabla de [FigJam E3](https://www.figma.com/board/IRcvopw
 
 **Sprint 3:** existe y está cerrado en Jira; objetivo: implementar y validar las dos historias del **flujo de alta** (E4PA-96, E4PA-97). El segundo flujo (gestión de avisos) queda vinculado a E4PA-56/57 y E4PA-87/88. No confundir «dos historias» del flujo 1 con «dos flujos» del producto.
 
-**Correcciones:** [E4PA-110](https://davidpesquera.atlassian.net/browse/E4PA-110) recopila siete incidencias del prototipo y feedback docente, incluyendo sitemap, acceso antes de Inicio, variables, Foundations y componentes. Los comentarios de Carmen **no se tocan** sin autorización y «resuelto» no se deduce de su estado.
+**Correcciones:** [E4PA-110](https://davidpesquera.atlassian.net/browse/E4PA-110) recopila las incidencias del prototipo y feedback docente (sitemap, acceso, variables, Foundations y componentes). Para facilitar trazabilidad por problema se han abierto las tareas **[E4PA-112](https://davidpesquera.atlassian.net/browse/E4PA-112) (3.9, límites de aplazamiento), [E4PA-113](https://davidpesquera.atlassian.net/browse/E4PA-113) (2.8, lupa), [E4PA-114](https://davidpesquera.atlassian.net/browse/E4PA-114) (4.2, historial) y [E4PA-115](https://davidpesquera.atlassian.net/browse/E4PA-115) (4.1, confirmación)**, todas pendientes de verificación. Los comentarios de Carmen **no se tocan** sin autorización y «resuelto» no se deduce de su estado.
 
 **Trazabilidad/aceptación:** [E4PA-111](https://davidpesquera.atlassian.net/browse/E4PA-111) relaciona historias, pantallas, código y verificaciones pendientes. Hay que repetir las pruebas tras cada corrección afectada.
 
