@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import ScreenView, { type InputOverlay, type InteractiveTarget } from "./ScreenView";
-import { SCREENS, SCREENS_BY_ID } from "./screens";
+import { APP_SCREENS, APP_SCREENS_BY_ID } from "./screens";
+import { CUSTOM_REMINDER_ID, FIRST_OBLIGATION_ID } from "./extraScreens";
+import { needsFirstObligation, previewCustomReminder, validateCustomReminderDays } from "./flowLogic";
 import type { DesignScreen, ScreenLayer } from "./types";
 import {
   addObligation,
@@ -45,6 +47,8 @@ import "./figma.css";
 
 const IDS = {
   splash: "147:189",
+  first: FIRST_OBLIGATION_ID,
+  customNotice: CUSTOM_REMINDER_ID,
   login: "147:198",
   loginError: "147:217",
   register: "147:237",
@@ -169,8 +173,12 @@ function hasSavedData() {
   catch { return false; }
 }
 function currentScreenFromURL(): string {
-  const requested = new URLSearchParams(window.location.search).get("screen");
-  return requested && SCREENS_BY_ID.has(requested) ? requested : IDS.splash;
+  const parameters = new URLSearchParams(window.location.search);
+  const requested = parameters.get("screen");
+  if (!requested || !APP_SCREENS_BY_ID.has(requested)) return IDS.splash;
+  if (!parameters.has("qa") && requested === IDS.home &&
+      needsFirstObligation(loadObligations().length, hasSavedData())) return IDS.first;
+  return requested;
 }
 function dateFromField(raw: string): string {
   const text = raw.trim();
@@ -272,7 +280,10 @@ export default function FigmaApp() {
   const [selectedId, setSelectedId] = useState<number | null>(1);
   const [selectedName, setSelectedName] = useState("Netflix");
   const [selectedType, setSelectedType] = useState("Suscripción de pago");
-  const [reminderDays, setReminderDays] = useState<1 | 3 | 7>(3);
+  const [reminderDays, setReminderDays] = useState<number>(3);
+  const [reminderMode, setReminderMode] = useState<"preset" | "custom">("preset");
+  const [customReminderDays, setCustomReminderDays] = useState("3");
+  const [customReminderError, setCustomReminderError] = useState("");
   const [postponePeriod, setPostponePeriod] = useState<PostponePeriod>(3);
   const [period, setPeriod] = useState<Period>("quarter");
   const [profile, setProfile] = useState<Profile>(() => readJSON("krono-profile", demoProfile));
@@ -282,7 +293,7 @@ export default function FigmaApp() {
   const [detailOrigin, setDetailOrigin] = useState<string>(IDS.obligations);
   const [postponeOrigin, setPostponeOrigin] = useState<string>(IDS.detail);
 
-  const screen: DesignScreen = SCREENS_BY_ID.get(screenId) || SCREENS_BY_ID.get(IDS.home)!;
+  const screen: DesignScreen = APP_SCREENS_BY_ID.get(screenId) || APP_SCREENS_BY_ID.get(IDS.home)!;
   const selected: Obligation | undefined = items.find((item) => item.id === selectedId)
     || items.find((item) => item.name === selectedName)
     || (sampleDetails[selectedName]
@@ -302,7 +313,9 @@ export default function FigmaApp() {
     setSavedData(hasSavedData());
   }
   const navigate = useCallback((id: string, replace = false) => {
-    if (!SCREENS_BY_ID.has(id)) return;
+    if (!APP_SCREENS_BY_ID.has(id)) return;
+    if (id === IDS.home && needsFirstObligation(loadObligations().length, hasSavedData()) &&
+        !new URLSearchParams(window.location.search).has("qa")) id = IDS.first;
     // Rellenar los formularios al entrar, no dentro de un efecto React.
     if (id === IDS.edit) {
       const item = items.find((o) => o.id === selectedId);
@@ -328,6 +341,15 @@ export default function FigmaApp() {
     else window.history.pushState({}, "", url.toString());
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [items, selectedId, profile]);
+  function enterFirstObligation() {
+    // Solo sustituye las muestras cuando aún no se ha guardado ninguna obligación propia.
+    if (!hasSavedData()) {
+      saveObligations([]);
+      setItems([]);
+      setSavedData(true);
+    }
+    navigate(IDS.first);
+  }
   function selectRecord(item: Obligation) {
     setSelectedId(item.id > 0 ? item.id : null);
     setSelectedName(item.name);
@@ -548,6 +570,20 @@ export default function FigmaApp() {
       selectCard(layer);
       if (destination === IDS.detail || destination === IDS.alertDetail) setDetailOrigin(screenId);
     }
+    if (screenId === IDS.customNotice) {
+      if (n === "custom-confirm") {
+        const check = validateCustomReminderDays(customReminderDays);
+        if (!check.ok) { setCustomReminderError(check.message); return; }
+        setReminderDays(check.days);
+        setReminderMode("custom");
+        setCustomReminderError("");
+        return navigate(IDS.notice);
+      }
+      if (n === "custom-back" || n === "custom-cancel") {
+        setCustomReminderError("");
+        return navigate(IDS.notice);
+      }
+    }
     if (screenId === IDS.add && n.startsWith("card/")) {
       const category = n.replace("card/", "").trim();
       setSelectedType(category);
@@ -555,6 +591,8 @@ export default function FigmaApp() {
         ...state, "add.category": defaultCategoryForType(category),
       }));
       setReminderDays(settings.days === 30 ? 3 : settings.days);
+      setReminderMode("preset");
+      setCustomReminderError("");
     }
     if (screenId === IDS.form && n.includes("Siguiente")) return validateAndContinue();
     if (screenId === IDS.notice && n.includes("Guardar obligación")) return saveNewObligation();
@@ -588,6 +626,7 @@ export default function FigmaApp() {
         return navigate(IDS.loginError);
       }
       setMessage("");
+      if (needsFirstObligation(items.length, savedData)) return enterFirstObligation();
       return navigate(IDS.home);
     }
     if ((screenId === IDS.register || screenId === IDS.registerError) && n.includes("Crear cuenta")) {
@@ -601,6 +640,7 @@ export default function FigmaApp() {
       setProfile(newProfile);
       writeJSON("krono-profile", newProfile);
       setMessage("");
+      if (needsFirstObligation(items.length, savedData)) return enterFirstObligation();
       return navigate(IDS.home);
     }
     if (screenId === IDS.logout && n.includes("Sí, cerrar sesión")) {
@@ -654,10 +694,54 @@ export default function FigmaApp() {
     };
   });
 
+  if (screenId === IDS.customNotice) {
+    const layer = screen.layers.find((part) => part.n === "custom-days-value");
+    if (layer) {
+      inputs[layer.id] = {
+        value: customReminderDays,
+        placeholder: "Ej. 10",
+        type: "number",
+        inputMode: "numeric",
+        onChange: (value) => {
+          setCustomReminderDays(value);
+          setCustomReminderError("");
+        },
+      };
+    }
+  }
+
   // Variables de pantalla: solo cambian los contenidos ligados a datos reales.
   const overrides: Record<string, string> = {};
   const visualStyles: Record<string, CSSProperties> = {};
   const hide = new Set<string>();
+  if (screenId === IDS.first) {
+    const firstName = profile.first && profile.first !== demoProfile.first ? profile.first : "";
+    if (firstName) {
+      const subtitle = screen.layers.find((layer) => layer.n === "welcome-eyebrow");
+      if (subtitle) overrides[subtitle.id] = "BIENVENIDO, " + firstName.toLocaleUpperCase("es");
+    }
+  }
+  if (screenId === IDS.customNotice) {
+    const preview = previewCustomReminder(
+      dateFromField(draft["add.date"] || ""), customReminderDays, todayISO(),
+    );
+    for (const layer of screen.layers) {
+      if (layer.n === "custom-due-date") {
+        const due = dateFromField(draft["add.date"] || "");
+        overrides[layer.id] = isValidISODate(due) ? dateLong(due) : "Sin fecha válida";
+      }
+      if (layer.n === "custom-preview-value") {
+        overrides[layer.id] = preview.ok
+          ? formatDisplayDate(preview.noticeDate) + " · " + preview.days + " días antes"
+          : "Introduce los días para ver la fecha";
+      }
+      if (layer.n === "custom-error") {
+        overrides[layer.id] = customReminderError || (preview.ok
+          ? (preview.alreadyPassed ? "La fecha calculada ya pasó; el aviso aparecerá hoy en la app." : "")
+          : preview.message);
+      }
+    }
+  }
   const liveList = list && (savedData || (screenId === IDS.search && !!query.trim()));
   if (liveList) {
     screen.layers.forEach((layer) => {
@@ -780,9 +864,10 @@ export default function FigmaApp() {
   // También se mueve el peso visual del texto seleccionado de cada opción.
   if (screenId === IDS.notice || screenId === IDS.postpone) {
     const name = screenId === IDS.notice ? "radio-label" : "option";
-    const choices: Array<1 | 3 | 7 | "month"> = screenId === IDS.notice
-      ? [1, 3, 7] : [1, 3, 7, "month"];
-    const active = screenId === IDS.notice ? reminderDays : postponePeriod;
+    const choices: Array<1 | 3 | 7 | "month" | "custom"> = screenId === IDS.notice
+      ? [1, 3, 7, "custom"] : [1, 3, 7, "month"];
+    const active = screenId === IDS.notice
+      ? (reminderMode === "custom" ? "custom" : reminderDays) : postponePeriod;
     screen.layers.filter((layer) => layer.n === name).sort((a, b) => a.y - b.y)
       .forEach((layer, i) => {
         if (choices[i] === active) visualStyles[layer.id] = { fontWeight: 600 };
@@ -794,12 +879,26 @@ export default function FigmaApp() {
       .filter((layer) => layer.n === (screenId === IDS.notice ? "radio" : "radio"))
       .sort((a, b) => a.y - b.y);
     const selection = screenId === IDS.notice
-      ? [1, 3, 7].indexOf(reminderDays)
+      ? (reminderMode === "custom" ? 3 : [1, 3, 7].indexOf(reminderDays))
       : ([1, 3, 7, "month"] as PostponePeriod[]).indexOf(postponePeriod);
     options.forEach((layer, i) => {
-      if (screenId === IDS.notice && i === 3) return;
       overrides[layer.id] = i === selection ? "◉" : "○";
     });
+    if (screenId === IDS.notice) {
+      screen.layers.forEach((layer) => {
+        if (layer.n === "radio-label" && layer.y > 340 && layer.y < 395) {
+          overrides[layer.id] = reminderMode === "custom"
+            ? "Personalizada · " + reminderDays + " días" : "Personalizada · Elegir días";
+          visualStyles[layer.id] = { color: "#292725", fontWeight: reminderMode === "custom" ? 600 : 400 };
+        }
+        if (layer.n === "radio-option" && layer.y > 330 && layer.y < 395) {
+          visualStyles[layer.id] = { backgroundColor: "#ffffff" };
+        }
+        if (layer.n === "radio" && layer.y > 340 && layer.y < 395) {
+          visualStyles[layer.id] = { color: "#a84a25" };
+        }
+      });
+    }
   }
   if (screenId === IDS.prefs) {
     const flags: Array<keyof Pick<Settings, "push" | "subscriptions" | "bills" | "documents">> =
@@ -831,11 +930,21 @@ export default function FigmaApp() {
   if (screenId === IDS.notice) {
     screen.layers.filter((l) => l.n === "radio-label").sort((a, b) => a.y - b.y)
       .forEach((l, i) => {
-        if (i > 2) return;
         targets.push({
-          id: "notice-" + i, label: "Avisar " + [1, 3, 7][i] + " días antes",
+          id: "notice-" + i,
+          label: i === 3 ? "Elegir días de antelación personalizados"
+            : "Avisar " + [1, 3, 7][i] + " días antes",
           x: 24, y: l.y - 12, w: 342, h: 44,
-          onClick: () => setReminderDays([1, 3, 7][i] as 1 | 3 | 7),
+          onClick: () => {
+            if (i === 3) {
+              setCustomReminderDays(String(reminderDays));
+              setCustomReminderError("");
+              navigate(IDS.customNotice);
+            } else {
+              setReminderMode("preset");
+              setReminderDays([1, 3, 7][i]);
+            }
+          },
         });
       });
   }
@@ -979,15 +1088,15 @@ export default function FigmaApp() {
         {message}
       </div>
       {new URLSearchParams(window.location.search).has("qa") && (
-        <aside className="krono-qa-panel" aria-label="Inspector de las 40 pantallas de Figma">
-          <strong>KRONO · 40 pantallas</strong>
+        <aside className="krono-qa-panel" aria-label="Inspector de pantallas de KRONO">
+          <strong>KRONO · 42 pantallas (40 originales + 2 nuevas)</strong>
           <label htmlFor="krono-qa-select">Ver pantalla original</label>
           <select
             id="krono-qa-select"
             value={screenId}
             onChange={(event) => navigate(event.currentTarget.value)}
           >
-            {SCREENS.map((item) => (
+            {APP_SCREENS.map((item) => (
               <option key={item.id} value={item.id}>{item.name}</option>
             ))}
           </select>
