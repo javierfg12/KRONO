@@ -312,15 +312,6 @@ export default function FigmaApp() {
     setItems(loadObligations());
     setSavedData(hasSavedData());
   }
-  function enterFirstObligation() {
-    // Solo sustituye las muestras cuando aún no se ha guardado ninguna obligación propia.
-    if (!hasSavedData()) {
-      saveObligations([]);
-      setItems([]);
-      setSavedData(true);
-    }
-    navigate(IDS.first);
-  }
   const navigate = useCallback((id: string, replace = false) => {
     if (!APP_SCREENS_BY_ID.has(id)) return;
     if (id === IDS.home && needsFirstObligation(items.length, savedData) &&
@@ -350,6 +341,15 @@ export default function FigmaApp() {
     else window.history.pushState({}, "", url.toString());
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [items, selectedId, profile, savedData]);
+  function enterFirstObligation() {
+    // Solo sustituye las muestras cuando aún no se ha guardado ninguna obligación propia.
+    if (!hasSavedData()) {
+      saveObligations([]);
+      setItems([]);
+      setSavedData(true);
+    }
+    navigate(IDS.first);
+  }
   function selectRecord(item: Obligation) {
     setSelectedId(item.id > 0 ? item.id : null);
     setSelectedName(item.name);
