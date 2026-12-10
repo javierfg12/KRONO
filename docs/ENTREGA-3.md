@@ -68,6 +68,10 @@ En el [FigJam original](https://www.figma.com/board/IRcvopw0Lfs6D8rw5Y5nC8/Equip
 
 Completar en la tercera tabla de [FigJam E3](https://www.figma.com/board/IRcvopw0Lfs6D8rw5Y5nC8/Equipo-4.Proyectos-Agiles?node-id=462-1783). Tarea: [E4PA-109](https://davidpesquera.atlassian.net/browse/E4PA-109).
 
+### Corrección de navegación verificada en Figma (auditoría 11/12)
+
+Se detectó que el botón **«Siguiente»** de **3.1 Formulario** saltaba directamente a **3.3 Confirmación**, omitiendo **3.2 Antelación**. Se corrigió su conexión en la página `App` del archivo de diseño: destino del nodo `246:402` cambiado de `147:701` a `147:666`. El grafo se volvió a leer y mostró completo **Inicio → Añadir → Formulario → Antelación → Confirmación → Inicio**. También se confirmaron las rutas de Resolver y Posponer desde 2.4 Aviso Push por sus respectivas confirmaciones. **Esto es una comprobación técnica de conexiones, no un test con usuarios externos.** Tarea [E4PA-116](https://davidpesquera.atlassian.net/browse/E4PA-116), marcada «Listo» con el cambio y su comprobación documentados. No hubo cambios de apariencia.
+
 ## 5. Jira y criterios de la profesora
 
 **Sprint 3:** existe y está cerrado en Jira; objetivo: implementar y validar las dos historias del **flujo de alta** (E4PA-96, E4PA-97). El segundo flujo (gestión de avisos) queda vinculado a E4PA-56/57 y E4PA-87/88. No confundir «dos historias» del flujo 1 con «dos flujos» del producto.
