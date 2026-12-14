@@ -1,4 +1,4 @@
-# KRONO
+# KRONO # https://krono-equipo4.pages.dev/
 
 Aplicación web académica para organizar **suscripciones, facturas y fechas de vencimiento de documentos**. Ayuda a anticiparse a renovaciones y trámites; **no procesa pagos ni mueve dinero**.
 
