@@ -15,6 +15,9 @@
 | Verificación de app | [FigJam · Entrega 4](https://www.figma.com/board/IRcvopw0Lfs6D8rw5Y5nC8/Equipo-4.Proyectos-Agiles?node-id=565-1959) | Capturas de los recorridos y evidencias visuales. |
 | Jira | [Proyecto E4PA](https://davidpesquera.atlassian.net/jira/software/projects/E4PA/summary) | Tareas, estados y criterios de aceptación. |
 | Código | [GitHub · KRONO](https://github.com/javierfg12/KRONO) | Repositorio y documentación técnica. |
+| Matriz de pruebas | [PRUEBAS-Y-CRITERIOS.md](PRUEBAS-Y-CRITERIOS.md) | CI, QA manual del 19/12 y cobertura pendiente. |
+| Protocolo de usuarios | [VALIDACION-USUARIOS.md](VALIDACION-USUARIOS.md) | Guion preparado; no hay sesiones U1/U2 registradas. |
+| Snapshot Entrega 3 | [ENTREGA-3.md](ENTREGA-3.md) | Histórico del 11/12; se mantiene intacto. |
 | CI | [GitHub Actions · 49312329512](https://github.com/javierfg12/KRONO/actions/runs/49312329512) | Ejecución satisfactoria del 14/12/2026. |
 
 ## 2. Alcance del producto
@@ -27,7 +30,7 @@ La URL raíz se probó sin parámetros de entrada y mostró Splash → Login. Pa
 
 ## 3. Verificación automatizada
 
-- **Commit de main comprobado:** [9e27203](https://github.com/javierfg12/KRONO/commit/9e27203047b9f122efb63c4c72851c89c6caee8b), 14/12/2026.
+- **Commit de código verificado por la CI del 14/12:** [9e27203](https://github.com/javierfg12/KRONO/commit/9e27203047b9f122efb63c4c72851c89c6caee8b), 14/12/2026.
 - **GitHub Actions:** ejecución [49312329512](https://github.com/javierfg12/KRONO/actions/runs/49312329512), completada con éxito.
 - **Resultado:** 7 archivos de test y 66/66 pruebas aprobadas; lint y build correctos.
 - **Riesgos observados en esa ejecución:** npm ci reportó 10 vulnerabilidades (9 moderadas y 1 crítica). Vite terminó el build, pero avisó de un chunk superior a 500 kB. No consta una auditoría posterior que acredite su resolución.
@@ -83,7 +86,7 @@ Las mejoras posteriores del 3/12 (primera obligación guiada y antelación perso
 - No se ha localizado acta de Sprint 3.
 - La retrospectiva de Sprint 4 sigue siendo una propuesta pendiente de validación del equipo; no se presenta como reunión celebrada.
 - La etiqueta [v-E3](https://github.com/javierfg12/KRONO/tree/v-E3) permanece congelada. docs/ENTREGA-3.md se conserva como snapshot histórico del 11/12; no se reescribe para aparentar que la evidencia posterior formaba parte de Entrega 3.
-- El commit 9e27203 de main es posterior a la congelación de v-E3; no debe confundirse con el SHA del despliegue de producción.
+- El commit 9e27203, posterior a la congelación de v-E3, corresponde al código probado por la CI del 14/12; no debe confundirse con el SHA del despliegue de producción.
 
 ## 8. Pendientes reales para el cierre completo
 
